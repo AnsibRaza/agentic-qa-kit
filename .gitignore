@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+playwright-report/
+test-results/
+blob-report/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Target data created at runtime (kept out of the kit; only the template ships)
+targets/*
+!targets/_template/
+
+# Real client material and raw transcripts: never committed
+inputs/real/
+*.transcript.jsonl
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
