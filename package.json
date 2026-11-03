@@ -21,6 +21,8 @@
     "typecheck": "tsc --noEmit -p .",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "playwright test",
+    "test:list": "playwright test --list"
   }
 }
