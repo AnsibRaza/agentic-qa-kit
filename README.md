@@ -1,6 +1,6 @@
-# playwright-agentic-qa-kit
+# agentic-qa-kit
 
-A Playwright starter kit with Planner, Generator and Healer agents, human review gates, CI and reporting. Clone it, configure it for your own system, and run it.
+An AI-assisted QA kit that covers the QA process from requirements and test design to automation, review and reporting, with a human review gate at every step. Playwright is the first supported automation tool. Clone it, configure it for your own system, and run it.
 
 Status: work in progress. Setup instructions will land here as the kit is built.
 

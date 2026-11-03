@@ -1,7 +1,7 @@
 {
-  "name": "playwright-agentic-qa-kit",
+  "name": "agentic-qa-kit",
   "version": "0.0.0",
-  "description": "Playwright starter kit with Planner, Generator and Healer agents, human review gates, CI and reporting.",
+  "description": "AI-assisted QA kit: planning, test design, automation, review and reporting with human review gates. Playwright is the first supported automation tool.",
   "private": true,
   "type": "module",
   "engines": {
