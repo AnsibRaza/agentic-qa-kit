@@ -11,6 +11,18 @@ Status: work in progress. Setup instructions will land here as the kit is built.
 - Node.js 20 or newer
 - npm
 
+## Running against a target
+
+A target is one system under test. Copy `targets/_template/` to `targets/<name>/`, then run:
+
+```bash
+TARGET=<name> BASE_URL=https://your-system.example npm test
+```
+
+On Windows PowerShell, set the variables first: `$env:TARGET="<name>"; $env:BASE_URL="https://your-system.example"; npm test`.
+
+Your target files stay out of git. See `targets/_template/README.md`.
+
 ## Development scripts
 
 | Script                 | What it does                                 |
