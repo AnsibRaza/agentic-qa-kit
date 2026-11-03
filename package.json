@@ -1,0 +1,15 @@
+{
+  "name": "playwright-agentic-qa-kit",
+  "version": "0.0.0",
+  "description": "Playwright starter kit with Planner, Generator and Healer agents, human review gates, CI and reporting.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}
