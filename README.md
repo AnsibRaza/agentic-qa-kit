@@ -1,5 +1,7 @@
 # agentic-qa-kit
 
+[![CI](https://github.com/AnsibRaza/agentic-qa-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/AnsibRaza/agentic-qa-kit/actions/workflows/ci.yml)
+
 An AI-assisted QA kit that covers the QA process from requirements and test design to automation, review and reporting, with a human review gate at every step. Playwright is the first supported automation tool. Clone it, configure it for your own system, and run it.
 
 Status: work in progress. Setup instructions will land here as the kit is built.
