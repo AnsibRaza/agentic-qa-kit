@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_NAME_LENGTH = 40;
+const GENERATED_FOLDERS = new Set(['playwright-report', 'test-results']);
 
 export function validateTargetName(name: string): void {
   if (name.length === 0 || name.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(name)) {
@@ -27,7 +28,11 @@ export function createTarget(name: string, root: string): string {
     throw new Error(`Target "${name}" already exists at ${target}.`);
   }
 
-  cpSync(template, target, { recursive: true, errorOnExist: true });
+  cpSync(template, target, {
+    recursive: true,
+    errorOnExist: true,
+    filter: (source) => !GENERATED_FOLDERS.has(path.basename(source)),
+  });
   return target;
 }
 

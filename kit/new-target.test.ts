@@ -38,6 +38,14 @@ describe('createTarget', () => {
     assert.equal(readFileSync(path.join(target, 'tests', 'seed.spec.ts'), 'utf8'), 'seed');
   });
 
+  it('skips generated report folders left in the template', () => {
+    const generated = path.join(root, 'targets', '_template', 'playwright-report');
+    mkdirSync(generated);
+    writeFileSync(path.join(generated, 'index.html'), 'report');
+    const target = createTarget('shop', root);
+    assert.equal(existsSync(path.join(target, 'playwright-report')), false);
+  });
+
   it('refuses to overwrite an existing target', () => {
     createTarget('shop', root);
     assert.throws(() => createTarget('shop', root), /already exists/);
