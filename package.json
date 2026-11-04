@@ -18,6 +18,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "prettier": "3.9.10",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1"
   },
@@ -28,6 +29,8 @@
     "format:check": "prettier --check .",
     "test": "playwright test",
     "test:list": "playwright test --list",
-    "prepare": "husky"
+    "prepare": "husky",
+    "kit:new-target": "tsx kit/new-target.ts",
+    "test:kit": "tsx --test kit/new-target.test.ts"
   }
 }
