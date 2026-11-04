@@ -38,6 +38,21 @@ describe('createTarget', () => {
     assert.equal(readFileSync(path.join(target, 'tests', 'seed.spec.ts'), 'utf8'), 'seed');
   });
 
+  it('creates target.config.json from the example in the template', () => {
+    const template = path.join(root, 'targets', '_template');
+    writeFileSync(path.join(template, 'target.config.example.json'), '{"tool":"playwright"}');
+    const target = createTarget('shop', root);
+    assert.equal(
+      readFileSync(path.join(target, 'target.config.json'), 'utf8'),
+      '{"tool":"playwright"}',
+    );
+  });
+
+  it('works when the template has no config example', () => {
+    const target = createTarget('shop', root);
+    assert.equal(existsSync(path.join(target, 'target.config.json')), false);
+  });
+
   it('skips generated report folders left in the template', () => {
     const generated = path.join(root, 'targets', '_template', 'playwright-report');
     mkdirSync(generated);

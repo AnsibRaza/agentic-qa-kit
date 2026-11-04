@@ -1,11 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadTargetConfig } from './src/core/target-config.ts';
 
 const target = process.env.TARGET;
 if (!target) {
   throw new Error('Set TARGET to a folder name under targets/, for example TARGET=_template');
 }
 
-const baseURL = process.env.BASE_URL;
+const { baseURL } = loadTargetConfig(target);
 
 export default defineConfig({
   testDir: `./targets/${target}/tests`,

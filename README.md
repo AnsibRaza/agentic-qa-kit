@@ -19,13 +19,27 @@ A target is one system under test. Create one from the template, then run it:
 npm run kit:new-target -- <name>
 ```
 
-The name uses lowercase letters, digits and hyphens. Then:
+The name uses lowercase letters, digits and hyphens. The command creates `targets/<name>/target.config.json`:
 
-```bash
-TARGET=<name> BASE_URL=https://your-system.example npm test
+```json
+{
+  "tool": "playwright",
+  "baseURL": "https://your-system.example",
+  "allowedHosts": ["your-system.example"]
+}
 ```
 
-On Windows PowerShell, set the variables first: `$env:TARGET="<name>"; $env:BASE_URL="https://your-system.example"; npm test`.
+- `baseURL` is the system under test. The `BASE_URL` environment variable overrides it.
+- `allowedHosts` lists the hosts the agents may visit. If you leave it out, only the `baseURL` host is allowed.
+- `tool` is the automation tool. `playwright` is the only one for now.
+
+Misspelled settings and invalid values are rejected with the file path in the message. Edit the file, then run:
+
+```bash
+TARGET=<name> npm test
+```
+
+On Windows PowerShell, set the variable first: `$env:TARGET="<name>"; npm test`.
 
 Your target files stay out of git. See `targets/_template/README.md`.
 
