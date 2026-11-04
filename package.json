@@ -29,6 +29,7 @@
     "format:check": "prettier --check .",
     "test": "playwright test",
     "test:list": "playwright test --list",
-    "prepare": "husky"
+    "prepare": "husky",
+    "kit:new-target": "tsx kit/new-target.ts"
   }
 }
