@@ -33,3 +33,11 @@ Your target files stay out of git. See `targets/_template/README.md`.
 | `npm run format:check` | Check formatting without changing files      |
 
 Install dependencies first with `npm install`.
+
+## Git hooks
+
+`npm install` sets up three hooks with Husky:
+
+- `commit-msg` checks the message follows Conventional Commits, such as `feat: add login page object`.
+- `pre-commit` runs ESLint and Prettier on the files you are committing.
+- `pre-push` refuses a direct push to `main`. Push a branch and open a pull request instead.
