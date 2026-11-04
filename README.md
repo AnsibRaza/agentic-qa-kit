@@ -13,7 +13,13 @@ Status: work in progress. Setup instructions will land here as the kit is built.
 
 ## Running against a target
 
-A target is one system under test. Copy `targets/_template/` to `targets/<name>/`, then run:
+A target is one system under test. Create one from the template, then run it:
+
+```bash
+npm run kit:new-target -- <name>
+```
+
+The name uses lowercase letters, digits and hyphens. Then:
 
 ```bash
 TARGET=<name> BASE_URL=https://your-system.example npm test
@@ -43,6 +49,7 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 | `npm run typecheck`    | Type-check with strict TypeScript, no output |
 | `npm run format`       | Format all files with Prettier               |
 | `npm run format:check` | Check formatting without changing files      |
+| `npm run test:kit`     | Run the unit tests for the kit scripts       |
 
 Install dependencies first with `npm install`.
 
