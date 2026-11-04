@@ -30,6 +30,7 @@
     "test": "playwright test",
     "test:list": "playwright test --list",
     "prepare": "husky",
-    "kit:new-target": "tsx kit/new-target.ts"
+    "kit:new-target": "tsx kit/new-target.ts",
+    "test:kit": "tsx --test kit/new-target.test.ts"
   }
 }
