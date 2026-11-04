@@ -1,4 +1,4 @@
-import { cpSync, existsSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +33,11 @@ export function createTarget(name: string, root: string): string {
     errorOnExist: true,
     filter: (source) => !GENERATED_FOLDERS.has(path.basename(source)),
   });
+
+  const example = path.join(target, 'target.config.example.json');
+  if (existsSync(example)) {
+    copyFileSync(example, path.join(target, 'target.config.json'));
+  }
   return target;
 }
 
@@ -47,7 +52,9 @@ function main(): void {
   try {
     const target = createTarget(name, root);
     console.log(`Created ${path.relative(root, target)}`);
-    console.log(`Next: TARGET=${name} BASE_URL=https://your-system.example npm test`);
+    console.log(
+      `Next: edit ${path.join(path.relative(root, target), 'target.config.json')}, then run: TARGET=${name} npm test`,
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

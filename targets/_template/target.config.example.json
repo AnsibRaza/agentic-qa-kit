@@ -1,0 +1,5 @@
+{
+  "tool": "playwright",
+  "baseURL": "https://your-system.example",
+  "allowedHosts": ["your-system.example"]
+}
