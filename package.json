@@ -31,7 +31,7 @@
     "test:list": "playwright test --list",
     "prepare": "husky",
     "kit:new-target": "tsx kit/new-target.ts",
-    "test:kit": "tsx --test kit/new-target.test.ts kit/agent-log.test.ts src/core/target-name.test.ts src/core/target-config.test.ts src/core/allowed-hosts.test.ts src/core/events.test.ts",
+    "test:kit": "tsx --test kit/new-target.test.ts kit/agent-log.test.ts src/core/target-name.test.ts src/core/target-config.test.ts src/core/allowed-hosts.test.ts src/core/events.test.ts src/core/event-summary.test.ts",
     "agent:log": "tsx kit/agent-log.ts"
   }
 }
