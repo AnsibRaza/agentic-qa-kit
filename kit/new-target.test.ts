@@ -3,21 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createTarget, validateTargetName } from './new-target.ts';
-
-describe('validateTargetName', () => {
-  for (const name of ['shop', 'my-app', 'app2', '1st-system']) {
-    it(`accepts "${name}"`, () => {
-      assert.doesNotThrow(() => validateTargetName(name));
-    });
-  }
-
-  for (const name of ['', '_template', 'Shop', 'my app', '../escape', '-lead', 'a'.repeat(41)]) {
-    it(`rejects "${name}"`, () => {
-      assert.throws(() => validateTargetName(name), /Invalid target name/);
-    });
-  }
-});
+import { createTarget } from './new-target.ts';
 
 describe('createTarget', () => {
   let root: string;

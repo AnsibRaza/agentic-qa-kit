@@ -1,19 +1,9 @@
 import { copyFileSync, cpSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateTargetName } from '../src/core/target-name.ts';
 
-const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-const MAX_NAME_LENGTH = 40;
 const GENERATED_FOLDERS = new Set(['playwright-report', 'test-results']);
-
-export function validateTargetName(name: string): void {
-  if (name.length === 0 || name.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(name)) {
-    throw new Error(
-      `Invalid target name "${name}". Use 1 to ${MAX_NAME_LENGTH} lowercase letters, digits or ` +
-        'hyphens, starting with a letter or digit.',
-    );
-  }
-}
 
 export function createTarget(name: string, root: string): string {
   validateTargetName(name);
