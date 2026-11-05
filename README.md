@@ -52,6 +52,18 @@ Tests import `test` and `expect` from `src/core/fixtures.ts` instead of `@playwr
 
 The matching logic and the route handler are unit tested without a browser.
 
+## Agent event log
+
+Record how each agent run went, so you can see what works and what to fix:
+
+```bash
+npm run agent:log -- <name> --agent generator --task "Checkout tests from plan"   --input-mode requirements --outcome edited --category weak-assertion
+```
+
+Each call appends one validated line to `targets/<name>/logs/events.jsonl`. An event has the agent (`planner`, `generator`, `healer` or `other`), the task, the input mode (`explore`, `requirements`, `manual-cases` or `hybrid`), the outcome (`accepted`, `edited` or `rejected`) and a short category. Optional fields are `--requirement`, `--test`, `--session`, `--evidence`, `--note` and usage numbers such as `--input-tokens`, `--cost-usd` and `--review-minutes`.
+
+Records hold links and categories, not prompts or page content: every text field is a short single line, and a record with an unknown field or a bad value is rejected and writes nothing. The `logs` folder is ignored by git.
+
 ## Agents
 
 The kit uses Playwright's Planner, Generator and Healer agents through Claude Code:
@@ -73,6 +85,7 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 | `npm run format`       | Format all files with Prettier               |
 | `npm run format:check` | Check formatting without changing files      |
 | `npm run test:kit`     | Run the unit tests for the kit scripts       |
+| `npm run agent:log`    | Append an agent event to a target's log      |
 
 Install dependencies first with `npm install`.
 
