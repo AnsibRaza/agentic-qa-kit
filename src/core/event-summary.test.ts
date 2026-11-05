@@ -41,6 +41,11 @@ describe('parseEvents', () => {
     );
   });
 
+  it('does not repeat the text of a broken line', () => {
+    const { problems } = parseEvents('{"task": "secret page text"');
+    assert.deepEqual(problems, [{ line: 1, message: 'The line is not valid JSON.' }]);
+  });
+
   it('handles Windows line endings', () => {
     const content = `${JSON.stringify(event())}\r\n${JSON.stringify(event())}\r\n`;
     assert.equal(parseEvents(content).events.length, 2);

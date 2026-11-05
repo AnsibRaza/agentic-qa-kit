@@ -75,8 +75,16 @@ export function parseEvents(content: string): ReadResult {
       return;
     }
     const line = index + 1;
+    let raw: unknown;
     try {
-      events.push(validateEvent(JSON.parse(text)));
+      raw = JSON.parse(text);
+    } catch {
+      // Not the parser's own message: it can quote part of the line.
+      problems.push({ line, message: 'The line is not valid JSON.' });
+      return;
+    }
+    try {
+      events.push(validateEvent(raw));
     } catch (error) {
       problems.push({ line, message: error instanceof Error ? error.message : String(error) });
     }
