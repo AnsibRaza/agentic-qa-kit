@@ -26,13 +26,21 @@ const NUMBER_FLAGS: Record<string, string> = {
   'review-minutes': 'reviewMinutes',
 };
 
-export const USAGE = `Usage: npm run agent:log -- <target> --agent <planner|generator|healer|other> \
-  --task "<what the agent did>" --input-mode <explore|requirements|manual-cases|hybrid> \
-  --outcome <accepted|edited|rejected> --category <short-label> [options]
-
-Options: --requirement --test --session --evidence --note --date
-         --input-tokens --output-tokens --cache-read-tokens --cache-write-tokens
-         --cost-usd --duration-seconds --iterations --review-minutes`;
+export const USAGE = [
+  'Usage: npm run agent:log -- <target> [options]',
+  '',
+  'Required:',
+  '  --agent <planner|generator|healer|other>',
+  '  --task "<what the agent did>"',
+  '  --input-mode <explore|requirements|manual-cases|hybrid>',
+  '  --outcome <accepted|edited|rejected>',
+  '  --category <short-label>',
+  '',
+  'Optional:',
+  '  --requirement --test --session --evidence --note --date',
+  '  --input-tokens --output-tokens --cache-read-tokens --cache-write-tokens',
+  '  --cost-usd --duration-seconds --iterations --review-minutes',
+].join('\n');
 
 export function parseArgs(
   argv: string[],
