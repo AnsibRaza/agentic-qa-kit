@@ -43,6 +43,15 @@ On Windows PowerShell, set the variable first: `$env:TARGET="<name>"; npm test`.
 
 Your target files stay out of git. See `targets/_template/README.md`.
 
+## Fixtures and the allowed-hosts guard
+
+Tests import `test` and `expect` from `src/core/fixtures.ts` instead of `@playwright/test`. The shared `test` adds:
+
+- `targetConfig`, the validated config of the current target.
+- A guard that aborts any request to a host that is not in `allowedHosts`, so an agent exploring or repairing tests cannot wander off the system under test. If a page needs a third-party host, such as a font or payment provider, add it to `allowedHosts`. An empty `allowedHosts` turns the guard off.
+
+The matching logic and the route handler are unit tested without a browser.
+
 ## Agents
 
 The kit uses Playwright's Planner, Generator and Healer agents through Claude Code:

@@ -11,6 +11,7 @@ These rules apply to the Planner, Generator and Healer agents and to anyone usin
 
 ## Writing tests
 
+- Import `test` and `expect` from the shared fixtures, `../../../src/core/fixtures.ts` from a test in `targets/<TARGET>/tests/`, not from `@playwright/test`. This gives every test the target config and the allowed-hosts guard.
 - Prefer locators by role, label or test id. Use CSS or XPath only when nothing else works.
 - Use web-first assertions. Do not use fixed sleeps such as `waitForTimeout`.
 - Keep tests independent: each test sets up its own data and does not rely on another test.
