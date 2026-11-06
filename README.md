@@ -64,6 +64,16 @@ Each call appends one validated line to `targets/<name>/logs/events.jsonl`. An e
 
 Records hold links and categories, not prompts or page content: every text field is a short single line, and a record with an unknown field or a bad value is rejected and writes nothing. The `logs` folder is ignored by git.
 
+## Agent scorecard
+
+Turn the log into a short report:
+
+```bash
+npm run agent:report -- <name>
+```
+
+This writes `targets/<name>/reports/AGENT-SCORECARD.md` and replaces it on each run. It shows outcomes by agent and by input mode, the most common categories among edited and rejected results, and usage totals. Every rate shows how many events it is based on, and a note warns when there are fewer than ten. Totals add up only the numbers you logged: an event without a cost adds nothing, and the table says how many events reported each number. A log line that is not a valid event is skipped and listed at the end of the report. The `reports` folder is ignored by git.
+
 ## Agents
 
 The kit uses Playwright's Planner, Generator and Healer agents through Claude Code:
@@ -86,6 +96,7 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 | `npm run format:check` | Check formatting without changing files      |
 | `npm run test:kit`     | Run the unit tests for the kit scripts       |
 | `npm run agent:log`    | Append an agent event to a target's log      |
+| `npm run agent:report` | Write a target's agent scorecard             |
 
 Install dependencies first with `npm install`.
 
