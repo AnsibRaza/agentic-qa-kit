@@ -11,6 +11,22 @@ Status: work in progress. Setup instructions will land here as the kit is built.
 - Node.js 20 or newer
 - npm
 
+## Set up
+
+```bash
+npm install
+npm run kit:init
+```
+
+`kit:init` checks your setup and changes nothing. It downloads nothing either: where something is missing, it prints the command to run. Each line starts with a tag:
+
+- `[ok]` the check passed.
+- `[warn]` something is missing or wrong, and the line under it says what to run. The run still succeeds.
+- `[fail]` Node is too old or the dependencies are not installed. The command exits with code 1.
+- `[info]` a note, for example that you have no target yet.
+
+It checks the Node version, the installed dependencies, Chromium, the git hooks, the three agent definitions, and that each target in `targets/` has a config that loads. Run it again after you fix something.
+
 ## Running against a target
 
 A target is one system under test. Create one from the template, then run it:
