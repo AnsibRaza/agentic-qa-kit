@@ -50,7 +50,9 @@ Tests import `test` and `expect` from `src/core/fixtures.ts` instead of `@playwr
 - `targetConfig`, the validated config of the current target.
 - A guard that aborts any request to a host that is not in `allowedHosts`, so an agent exploring or repairing tests cannot wander off the system under test. If a page needs a third-party host, such as a font or payment provider, add it to `allowedHosts`. An empty `allowedHosts` turns the guard off.
 
-The matching logic and the route handler are unit tested without a browser.
+The matching logic and the route handler are unit tested without a browser. `npm run test:smoke` also runs the guard in a real Chromium against a synthetic local app in `kit/fixtures/`: an invented "Example Shop" on one host, and a second host the target may not visit. The second host counts the requests it receives, so the tests check that blocked requests never arrived, not only that the page reports them as blocked. A control test runs the same page without the guard and shows the request does get through. The first run needs a browser: `npx playwright install chromium`.
+
+The guard covers requests made by the browser context. It does not cover Playwright's `request` fixture, or other tools an assistant may have, such as a shell or a separate fetch tool. Treat it as one layer, not a sandbox.
 
 ## Agent event log
 
@@ -88,15 +90,16 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 
 ## Development scripts
 
-| Script                 | What it does                                 |
-| ---------------------- | -------------------------------------------- |
-| `npm run lint`         | Lint the code with ESLint                    |
-| `npm run typecheck`    | Type-check with strict TypeScript, no output |
-| `npm run format`       | Format all files with Prettier               |
-| `npm run format:check` | Check formatting without changing files      |
-| `npm run test:kit`     | Run the unit tests for the kit scripts       |
-| `npm run agent:log`    | Append an agent event to a target's log      |
-| `npm run agent:report` | Write a target's agent scorecard             |
+| Script                 | What it does                                  |
+| ---------------------- | --------------------------------------------- |
+| `npm run lint`         | Lint the code with ESLint                     |
+| `npm run typecheck`    | Type-check with strict TypeScript, no output  |
+| `npm run format`       | Format all files with Prettier                |
+| `npm run format:check` | Check formatting without changing files       |
+| `npm run test:kit`     | Run the unit tests for the kit scripts        |
+| `npm run test:smoke`   | Run the guard in a real browser (fixture app) |
+| `npm run agent:log`    | Append an agent event to a target's log       |
+| `npm run agent:report` | Write a target's agent scorecard              |
 
 Install dependencies first with `npm install`.
 
