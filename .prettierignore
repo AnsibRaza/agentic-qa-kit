@@ -2,6 +2,7 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+.playwright-mcp/
 package-lock.json
 targets/*/
 .claude/agents/
