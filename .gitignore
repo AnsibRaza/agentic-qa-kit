@@ -4,6 +4,8 @@ dist/
 playwright-report/
 test-results/
 blob-report/
+# Snapshots and logs the Playwright MCP browser writes during agent runs
+.playwright-mcp/
 
 # Secrets and local config
 .env
