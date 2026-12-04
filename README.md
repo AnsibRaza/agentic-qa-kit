@@ -25,7 +25,7 @@ npm run kit:init
 - `[fail]` Node is too old or the dependencies are not installed. The command exits with code 1.
 - `[info]` a note, for example that you have no target yet.
 
-It checks the Node version, the installed dependencies, Chromium, the git hooks, the three agent definitions, and that each target in `targets/` has a config that loads. Run it again after you fix something.
+It checks the Node version, the installed dependencies, the browsers your targets ask for, the git hooks, the three agent definitions, and that each target in `targets/` has a config that loads. Run it again after you fix something.
 
 ## Running against a target
 
@@ -41,12 +41,14 @@ The name uses lowercase letters, digits and hyphens. The command creates `target
 {
   "tool": "playwright",
   "baseURL": "https://your-system.example",
-  "allowedHosts": ["your-system.example"]
+  "allowedHosts": ["your-system.example"],
+  "browsers": ["chromium"]
 }
 ```
 
 - `baseURL` is the system under test. The `BASE_URL` environment variable overrides it.
 - `allowedHosts` lists the hosts the agents may visit. If you leave it out, only the `baseURL` host is allowed.
+- `browsers` lists the browsers the tests run on: `chromium`, `firefox` and `webkit`. If you leave it out, tests run on Chromium only.
 - `tool` is the automation tool. `playwright` is the only one for now.
 
 Misspelled settings and invalid values are rejected with the file path in the message. Edit the file, then run:
@@ -56,6 +58,8 @@ TARGET=<name> npm test
 ```
 
 On Windows PowerShell, set the variable first: `$env:TARGET="<name>"; npm test`.
+
+Each listed browser must be installed once, for example `npx playwright install firefox webkit` (a download); `kit:init` tells you which are missing. Add `-- --project=firefox` to run one of the listed browsers.
 
 Your target files stay out of git. See `targets/_template/README.md`.
 
@@ -90,7 +94,7 @@ Tests import `test` and `expect` from `src/core/fixtures.ts` instead of `@playwr
 - `targetConfig`, the validated config of the current target.
 - A guard that aborts any request to a host that is not in `allowedHosts`, so an agent exploring or repairing tests cannot wander off the system under test. If a page needs a third-party host, such as a font or payment provider, add it to `allowedHosts`. An empty `allowedHosts` turns the guard off.
 
-The matching logic and the route handler are unit tested without a browser. `npm run test:smoke` also runs the guard in a real Chromium against a synthetic local app in `kit/fixtures/`: an invented "Example Shop" on one host, and a second host the target may not visit. The second host counts the requests it receives, so the tests check that blocked requests never arrived, not only that the page reports them as blocked. A control test runs the same page without the guard and shows the request does get through. The first run needs a browser: `npx playwright install chromium`.
+The matching logic and the route handler are unit tested without a browser. `npm run test:smoke` also runs the guard in a real Chromium, and `npm run test:smoke:all` in Chromium, Firefox and WebKit, as CI does. Both run against a synthetic local app in `kit/fixtures/`: an invented "Example Shop" on one host, and a second host the target may not visit. The second host counts the requests it receives, so the tests check that blocked requests never arrived, not only that the page reports them as blocked. A control test runs the same page without the guard and shows the request does get through. The first run needs a browser: `npx playwright install chromium`, plus `firefox webkit` for all three.
 
 The guard covers requests made by the browser context. It does not cover Playwright's `request` fixture, or other tools an assistant may have, such as a shell or a separate fetch tool. Treat it as one layer, not a sandbox.
 
@@ -130,17 +134,18 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 
 ## Development scripts
 
-| Script                  | What it does                                  |
-| ----------------------- | --------------------------------------------- |
-| `npm run lint`          | Lint the code with ESLint                     |
-| `npm run typecheck`     | Type-check with strict TypeScript, no output  |
-| `npm run format`        | Format all files with Prettier                |
-| `npm run format:check`  | Check formatting without changing files       |
-| `npm run test:kit`      | Run the unit tests for the kit scripts        |
-| `npm run test:smoke`    | Run the guard in a real browser (fixture app) |
-| `npm run agent:log`     | Append an agent event to a target's log       |
-| `npm run agent:report`  | Write a target's agent scorecard              |
-| `npm run inputs:import` | Turn a target's requirements into JSON        |
+| Script                   | What it does                                 |
+| ------------------------ | -------------------------------------------- |
+| `npm run lint`           | Lint the code with ESLint                    |
+| `npm run typecheck`      | Type-check with strict TypeScript, no output |
+| `npm run format`         | Format all files with Prettier               |
+| `npm run format:check`   | Check formatting without changing files      |
+| `npm run test:kit`       | Run the unit tests for the kit scripts       |
+| `npm run test:smoke`     | Run the guard in Chromium (fixture app)      |
+| `npm run test:smoke:all` | Run the guard in all three browsers          |
+| `npm run agent:log`      | Append an agent event to a target's log      |
+| `npm run agent:report`   | Write a target's agent scorecard             |
+| `npm run inputs:import`  | Turn a target's requirements into JSON       |
 
 Install dependencies first with `npm install`.
 
