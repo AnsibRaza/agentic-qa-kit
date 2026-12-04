@@ -106,16 +106,17 @@ Set `TARGET` before starting Claude Code in this folder, so the agents use the s
 
 ## Development scripts
 
-| Script                 | What it does                                  |
-| ---------------------- | --------------------------------------------- |
-| `npm run lint`         | Lint the code with ESLint                     |
-| `npm run typecheck`    | Type-check with strict TypeScript, no output  |
-| `npm run format`       | Format all files with Prettier                |
-| `npm run format:check` | Check formatting without changing files       |
-| `npm run test:kit`     | Run the unit tests for the kit scripts        |
-| `npm run test:smoke`   | Run the guard in a real browser (fixture app) |
-| `npm run agent:log`    | Append an agent event to a target's log       |
-| `npm run agent:report` | Write a target's agent scorecard              |
+| Script                  | What it does                                  |
+| ----------------------- | --------------------------------------------- |
+| `npm run lint`          | Lint the code with ESLint                     |
+| `npm run typecheck`     | Type-check with strict TypeScript, no output  |
+| `npm run format`        | Format all files with Prettier                |
+| `npm run format:check`  | Check formatting without changing files       |
+| `npm run test:kit`      | Run the unit tests for the kit scripts        |
+| `npm run test:smoke`    | Run the guard in a real browser (fixture app) |
+| `npm run agent:log`     | Append an agent event to a target's log       |
+| `npm run agent:report`  | Write a target's agent scorecard              |
+| `npm run inputs:import` | Turn a target's requirements into JSON        |
 
 Install dependencies first with `npm install`.
 
