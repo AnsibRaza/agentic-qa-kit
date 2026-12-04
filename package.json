@@ -33,7 +33,8 @@
     "prepare": "husky",
     "kit:init": "tsx kit/init.ts",
     "kit:new-target": "tsx kit/new-target.ts",
-    "test:kit": "tsx --test kit/new-target.test.ts kit/agent-log.test.ts src/core/target-name.test.ts src/core/target-config.test.ts src/core/allowed-hosts.test.ts src/core/events.test.ts src/core/event-summary.test.ts kit/agent-report.test.ts kit/init.test.ts",
+    "inputs:import": "tsx kit/inputs-import.ts",
+    "test:kit": "tsx --test kit/new-target.test.ts kit/agent-log.test.ts src/core/target-name.test.ts src/core/target-config.test.ts src/core/allowed-hosts.test.ts src/core/events.test.ts src/core/event-summary.test.ts kit/agent-report.test.ts kit/init.test.ts src/core/requirements.test.ts kit/inputs-import.test.ts",
     "agent:log": "tsx kit/agent-log.ts",
     "agent:report": "tsx kit/agent-report.ts"
   }
