@@ -17,9 +17,9 @@ export const test = base.extend<KitFixtures>({
   },
 
   // Aborts requests to hosts that are not in the target's allowedHosts.
-  context: async ({ context, targetConfig }, use) => {
+  context: async ({ context, targetConfig, browserName }, use) => {
     if (targetConfig.allowedHosts.length > 0) {
-      await context.route('**/*', createRouteHandler(targetConfig.allowedHosts));
+      await context.route('**/*', createRouteHandler(targetConfig.allowedHosts, browserName));
     }
     await use(context);
   },
