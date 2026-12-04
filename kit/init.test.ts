@@ -15,7 +15,12 @@ function write(relative: string, content = ''): void {
 }
 
 function environment(overrides: Partial<Environment> = {}): Environment {
-  return { nodeVersion: '22.1.0', browserPath: browser, hooksPath: '.husky/_', ...overrides };
+  return {
+    nodeVersion: '22.1.0',
+    browserPaths: { chromium: browser },
+    hooksPath: '.husky/_',
+    ...overrides,
+  };
 }
 
 function addTarget(name: string, config?: unknown): void {
@@ -84,7 +89,10 @@ describe('runChecks', () => {
     });
 
     it('warns when Chromium is not installed, without failing the run', () => {
-      const results = runChecks(root, environment({ browserPath: path.join(root, 'missing') }));
+      const results = runChecks(
+        root,
+        environment({ browserPaths: { chromium: path.join(root, 'missing') } }),
+      );
       const result = find(results, 'Chromium');
 
       assert.equal(result?.status, 'warn');
@@ -93,8 +101,39 @@ describe('runChecks', () => {
     });
 
     it('warns when Playwright cannot say where Chromium is', () => {
-      const results = runChecks(root, environment({ browserPath: undefined }));
+      const results = runChecks(root, environment({ browserPaths: {} }));
       assert.equal(find(results, 'Chromium')?.status, 'warn');
+    });
+
+    it('checks each browser the targets ask for, once', () => {
+      addTarget('alpha', { browsers: ['webkit', 'firefox'] });
+      addTarget('beta', { browsers: ['firefox'] });
+      write('firefox.exe');
+      const results = runChecks(
+        root,
+        environment({
+          browserPaths: { chromium: browser, firefox: path.join(root, 'firefox.exe') },
+        }),
+      );
+      const browsers = results.filter((result) => /is (not )?installed/.test(result.message));
+
+      assert.deepEqual(
+        browsers.map((result) => [result.status, result.message]),
+        [
+          ['ok', 'Firefox is installed'],
+          ['warn', 'WebKit is not installed, so tests cannot run on it yet.'],
+        ],
+      );
+      assert.equal(browsers[1]?.fix, 'npx playwright install webkit (a download)');
+      assert.equal(exitCode(results), 0);
+    });
+
+    it('checks Chromium when the only target config does not load', () => {
+      addTarget('shop', { browsers: ['safari'] });
+      const results = runChecks(root, environment());
+
+      assert.equal(find(results, 'Chromium')?.status, 'ok');
+      assert.match(find(results, 'Target "shop"')?.message ?? '', /browsers entry "safari"/);
     });
   });
 

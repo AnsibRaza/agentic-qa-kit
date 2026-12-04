@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTargetConfig } from '../src/core/target-config.ts';
+import { loadTargetConfig, SUPPORTED_BROWSERS } from '../src/core/target-config.ts';
+import type { BrowserName } from '../src/core/target-config.ts';
 
 export type Status = 'ok' | 'warn' | 'fail' | 'info';
 
@@ -16,8 +17,8 @@ export interface CheckResult {
 /** Facts about the machine that the checks cannot read from the kit folder itself. */
 export interface Environment {
   nodeVersion: string;
-  /** Where Playwright expects Chromium, or undefined when Playwright could not tell. */
-  browserPath: string | undefined;
+  /** Where Playwright expects each browser. A browser is missing when Playwright could not tell. */
+  browserPaths: Partial<Record<BrowserName, string>>;
   /** The `core.hooksPath` git setting. `null` when the folder is not a git repository. */
   hooksPath: string | undefined | null;
 }
@@ -25,6 +26,11 @@ export interface Environment {
 const DEFAULT_NODE_MAJOR = 20;
 const EXPECTED_HOOKS_PATH = '.husky/_';
 const PLACEHOLDER_HOST = 'your-system.example';
+const BROWSER_LABELS: Record<BrowserName, string> = {
+  chromium: 'Chromium',
+  firefox: 'Firefox',
+  webkit: 'WebKit',
+};
 const AGENT_FILES = [
   'playwright-test-planner.md',
   'playwright-test-generator.md',
@@ -67,15 +73,33 @@ function checkDependencies(root: string): CheckResult {
   };
 }
 
-function checkBrowser(browserPath: string | undefined): CheckResult {
+function checkBrowser(name: BrowserName, browserPath: string | undefined): CheckResult {
+  const label = BROWSER_LABELS[name];
   if (browserPath && existsSync(browserPath)) {
-    return { status: 'ok', message: 'Chromium is installed' };
+    return { status: 'ok', message: `${label} is installed` };
   }
+  const size = name === 'chromium' ? 'a download of about 150 MB' : 'a download';
   return {
     status: 'warn',
-    message: 'Chromium is not installed, so tests cannot run yet.',
-    fix: 'npx playwright install chromium (a download of about 150 MB)',
+    message: `${label} is not installed, so tests cannot run on it yet.`,
+    fix: `npx playwright install ${name} (${size})`,
   };
+}
+
+/** The browsers the targets ask for. Chromium when no target config says anything. */
+function neededBrowsers(root: string, names: readonly string[]): BrowserName[] {
+  const needed = new Set<BrowserName>();
+  for (const name of names) {
+    try {
+      for (const browser of loadTargetConfig(name, { root, env: {} }).browsers) needed.add(browser);
+    } catch {
+      // The target check reports a config that does not load.
+    }
+  }
+  if (needed.size === 0) {
+    needed.add('chromium');
+  }
+  return SUPPORTED_BROWSERS.filter((browser) => needed.has(browser));
 }
 
 function checkHooks(hooksPath: string | undefined | null): CheckResult {
@@ -152,12 +176,16 @@ function checkTarget(root: string, name: string): CheckResult {
 /** Runs every check and returns the results in the order they are shown. Reads, never writes. */
 export function runChecks(root: string, environment: Environment): CheckResult[] {
   const results = [checkNode(root, environment.nodeVersion), checkDependencies(root)];
+  const names = targetNames(root);
   if (results[1]?.status === 'ok') {
-    results.push(checkBrowser(environment.browserPath));
+    results.push(
+      ...neededBrowsers(root, names).map((browser) =>
+        checkBrowser(browser, environment.browserPaths[browser]),
+      ),
+    );
   }
   results.push(checkHooks(environment.hooksPath), checkAgents(root));
 
-  const names = targetNames(root);
   if (names.length === 0) {
     results.push({
       status: 'info',
@@ -217,20 +245,22 @@ function readHooksPath(root: string): string | undefined | null {
   }
 }
 
-async function readBrowserPath(): Promise<string | undefined> {
+async function readBrowserPaths(): Promise<Environment['browserPaths']> {
+  const paths: Environment['browserPaths'] = {};
   try {
-    const { chromium } = await import('@playwright/test');
-    return chromium.executablePath();
+    const playwright = await import('@playwright/test');
+    for (const name of SUPPORTED_BROWSERS) paths[name] = playwright[name].executablePath();
   } catch {
-    return undefined;
+    // A path Playwright cannot give is reported as a browser that is not installed.
   }
+  return paths;
 }
 
 async function main(): Promise<void> {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const results = runChecks(root, {
     nodeVersion: process.versions.node,
-    browserPath: await readBrowserPath(),
+    browserPaths: await readBrowserPaths(),
     hooksPath: readHooksPath(root),
   });
   console.log(formatResults(results).join('\n'));
