@@ -5,10 +5,15 @@ import { fileURLToPath } from 'node:url';
 export const SUPPORTED_TOOLS = ['playwright'] as const;
 export type Tool = (typeof SUPPORTED_TOOLS)[number];
 
+export const SUPPORTED_BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+export type BrowserName = (typeof SUPPORTED_BROWSERS)[number];
+
 export interface TargetConfig {
   tool: Tool;
   baseURL?: string;
   allowedHosts: string[];
+  /** The browsers the tests run on. */
+  browsers: BrowserName[];
 }
 
 export interface LoadOptions {
@@ -16,7 +21,7 @@ export interface LoadOptions {
   env?: Record<string, string | undefined>;
 }
 
-const KNOWN_KEYS = new Set(['tool', 'baseURL', 'allowedHosts']);
+const KNOWN_KEYS = new Set(['tool', 'baseURL', 'allowedHosts', 'browsers']);
 const HOST_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i;
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -73,6 +78,29 @@ function parseAllowedHosts(value: unknown, file: string): string[] | undefined {
   });
 }
 
+function parseBrowsers(value: unknown, file: string): BrowserName[] {
+  if (value === undefined) {
+    return ['chromium'];
+  }
+  const supported = SUPPORTED_BROWSERS.join(', ');
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error(`${file}: browsers must be a list with at least one of ${supported}.`);
+  }
+  const names = value.map((name) => {
+    if (!SUPPORTED_BROWSERS.includes(name as BrowserName)) {
+      throw new Error(
+        `${file}: browsers entry ${JSON.stringify(name)} must be one of ${supported}.`,
+      );
+    }
+    return name as BrowserName;
+  });
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated) {
+    throw new Error(`${file}: browsers lists "${repeated}" more than once.`);
+  }
+  return names;
+}
+
 export function loadTargetConfig(target: string, options: LoadOptions = {}): TargetConfig {
   const root = options.root ?? defaultRoot;
   const env = options.env ?? process.env;
@@ -102,5 +130,6 @@ export function loadTargetConfig(target: string, options: LoadOptions = {}): Tar
     tool: tool as Tool,
     ...(baseURL ? { baseURL } : {}),
     allowedHosts: listedHosts ?? (baseHost ? [baseHost] : []),
+    browsers: parseBrowsers(raw['browsers'], file),
   };
 }

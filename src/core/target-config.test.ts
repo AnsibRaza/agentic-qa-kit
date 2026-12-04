@@ -24,7 +24,7 @@ describe('loadTargetConfig', () => {
   });
 
   it('uses defaults when there is no config file', () => {
-    assert.deepEqual(load(), { tool: 'playwright', allowedHosts: [] });
+    assert.deepEqual(load(), { tool: 'playwright', allowedHosts: [], browsers: ['chromium'] });
   });
 
   it('reads a valid config', () => {
@@ -39,6 +39,7 @@ describe('loadTargetConfig', () => {
       tool: 'playwright',
       baseURL: 'https://shop.example.com',
       allowedHosts: ['shop.example.com', 'api.example.com'],
+      browsers: ['chromium'],
     });
   });
 
@@ -53,6 +54,28 @@ describe('loadTargetConfig', () => {
       load({ BASE_URL: 'https://staging.example.com' }).baseURL,
       'https://staging.example.com',
     );
+  });
+
+  it('reads the listed browsers in order', () => {
+    write(JSON.stringify({ browsers: ['webkit', 'chromium', 'firefox'] }));
+    assert.deepEqual(load().browsers, ['webkit', 'chromium', 'firefox']);
+  });
+
+  it('rejects browsers that are not a list with at least one entry', () => {
+    for (const browsers of [[], 'firefox', null]) {
+      write(JSON.stringify({ browsers }));
+      assert.throws(load, /browsers must be a list with at least one of/);
+    }
+  });
+
+  it('rejects a browser it does not know, to catch typos', () => {
+    write(JSON.stringify({ browsers: ['chromium', 'Firefox'] }));
+    assert.throws(load, /browsers entry "Firefox" must be one of chromium, firefox, webkit/);
+  });
+
+  it('rejects a browser listed twice', () => {
+    write(JSON.stringify({ browsers: ['firefox', 'chromium', 'firefox'] }));
+    assert.throws(load, /browsers lists "firefox" more than once/);
   });
 
   it('rejects invalid JSON', () => {
