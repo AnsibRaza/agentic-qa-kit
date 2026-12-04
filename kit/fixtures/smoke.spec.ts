@@ -31,10 +31,16 @@ test.describe('allowed-hosts guard in a real browser', () => {
     browserName,
   }) => {
     const tag = `guarded-${browserName}`;
+    // Seeing the image request shows a count of zero below is not just a request never made.
+    const imageAttempt = page
+      .waitForRequest(`${OTHER_ORIGIN}/img/${tag}.png`, { timeout: 5000 })
+      .catch(() => undefined);
     await page.goto(`/injected.html?tag=${tag}`);
 
     await expect(page.locator('#fetch-result')).toHaveText('blocked');
-    await expect(page.locator('#image-result')).toHaveText('blocked');
+    // Soft, so the counts are read even when a browser does not tell the page about the image.
+    await expect.soft(page.locator('#image-result')).toHaveText('blocked');
+    expect(await imageAttempt).toBeDefined();
     expect(await hitsOn(request, `/data/${tag}.json`)).toBe(0);
     expect(await hitsOn(request, `/img/${tag}.png`)).toBe(0);
   });
@@ -51,17 +57,24 @@ test.describe('allowed-hosts guard in a real browser', () => {
   });
 
   test('following a link to another host is blocked', async ({ page, request, browserName }) => {
+    const url = `${OTHER_ORIGIN}/nav/link`;
     await page.goto('/');
-    // Waiting for the failed request shows the browser did try to follow the link.
-    const failed = page.waitForEvent(
-      'requestfailed',
-      (attempt) => attempt.url() === `${OTHER_ORIGIN}/nav/link`,
-    );
+    // The request shows the browser did try to follow the link. Neither wait may throw, so the
+    // count is read even when a browser stays silent about the failure.
+    const attempted = page.waitForRequest(url, { timeout: 5000 }).catch(() => undefined);
+    const failed = page
+      .waitForEvent('requestfailed', {
+        predicate: (attempt) => attempt.url() === url,
+        timeout: 5000,
+      })
+      .catch(() => undefined);
     await page.getByRole('link', { name: 'Partner site' }).click();
-    const attempt = await failed;
+    const attempt = await attempted;
+    const failure = await failed;
 
     expect(await hitsOn(request, '/nav/link')).toBe(0);
-    expect(attempt.failure()?.errorText).toMatch(BLOCKED[browserName]);
+    expect(attempt).toBeDefined();
+    expect(failure?.failure()?.errorText).toMatch(BLOCKED[browserName]);
     expect(page.url()).not.toContain(OTHER_HOST);
     if (browserName === 'chromium') {
       // Chromium moves to its error page.
