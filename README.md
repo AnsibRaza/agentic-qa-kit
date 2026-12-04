@@ -59,6 +59,30 @@ On Windows PowerShell, set the variable first: `$env:TARGET="<name>"; npm test`.
 
 Your target files stay out of git. See `targets/_template/README.md`.
 
+## Planning from requirements
+
+Write what the system should do, and let the Planner plan tests from that instead of only from what it sees.
+
+1. In `targets/<name>/inputs/`, copy `requirements.example.md` to `requirements.md` and write your requirements. The format is described in the file.
+2. Start Claude Code with `TARGET` set to the target, then type `/plan-requirements <name>`.
+
+The command imports the requirements and stops if a question is unanswered. It then looks for vague or missing points that would change what a test expects, adds them as new open questions and stops. It does not answer them: you do, then you run it again. With no questions left it asks the Planner for a plan in `targets/<name>/specs/`.
+
+The plan starts with a short block that links it back to the requirements:
+
+```yaml
+---
+mode: requirements
+source: [REQ-001, REQ-002]
+openQuestions: []
+coverage:
+  AC-001.1: ['1.1']
+  AC-002.1: []
+---
+```
+
+`coverage` lists every acceptance criterion with the plan scenarios that cover it; an empty list means not covered. An assistant writes this block, and nothing checks it automatically yet, so review it with the plan.
+
 ## Fixtures and the allowed-hosts guard
 
 Tests import `test` and `expect` from `src/core/fixtures.ts` instead of `@playwright/test`. The shared `test` adds:
