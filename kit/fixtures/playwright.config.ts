@@ -1,7 +1,9 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browserProject } from '../../src/core/browsers.ts';
+import { SUPPORTED_BROWSERS } from '../../src/core/target-config.ts';
 import { ALLOWED_HOST, ALLOWED_ORIGIN } from './constants.ts';
 
 const kitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -26,7 +28,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: { baseURL: ALLOWED_ORIGIN },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: SUPPORTED_BROWSERS.map(browserProject),
   webServer: {
     command: 'npx tsx kit/fixtures/server.ts',
     cwd: kitRoot,
