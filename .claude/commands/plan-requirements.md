@@ -29,6 +29,8 @@ Read `targets/$ARGUMENTS/inputs/requirements.json`. For each acceptance criterio
 
 Raise a question only when the answer would change what a test expects. Do not raise one that an existing answer already covers.
 
+Ask one thing per question. If a point needs several answers, write several questions.
+
 If there are questions:
 
 1. Add each one under the "Open questions" heading of its requirement in `requirements.md` (add the heading if it is missing), with the next unused `Q-` number and an empty answer:
