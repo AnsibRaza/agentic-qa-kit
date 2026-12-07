@@ -57,13 +57,22 @@ describe('createRouteHandler', () => {
 
   it('continues requests to allowed hosts', async () => {
     const { route, calls } = fakeRoute('https://shop.example.com/');
-    await createRouteHandler(hosts)(route);
+    await createRouteHandler(hosts, 'chromium')(route);
     assert.deepEqual(calls, ['continue']);
   });
 
-  it('aborts requests to other hosts', async () => {
-    const { route, calls } = fakeRoute('https://tracker.example.net/pixel');
-    await createRouteHandler(hosts)(route);
-    assert.deepEqual(calls, ['abort:blockedbyclient']);
-  });
+  // WebKit treats `blockedbyclient` as a cancelled request and tells the page nothing.
+  const abortCodes = [
+    ['chromium', 'blockedbyclient'],
+    ['firefox', 'blockedbyclient'],
+    ['webkit', 'accessdenied'],
+  ] as const;
+
+  for (const [browserName, code] of abortCodes) {
+    it(`aborts requests to other hosts with ${code} on ${browserName}`, async () => {
+      const { route, calls } = fakeRoute('https://tracker.example.net/pixel');
+      await createRouteHandler(hosts, browserName)(route);
+      assert.deepEqual(calls, [`abort:${code}`]);
+    });
+  }
 });

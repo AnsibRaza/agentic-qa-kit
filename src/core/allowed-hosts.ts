@@ -1,3 +1,5 @@
+import type { BrowserName } from './target-config.ts';
+
 const NON_NETWORK_PROTOCOLS = new Set(['data:', 'blob:', 'about:']);
 
 export interface RouteLike {
@@ -32,12 +34,17 @@ export function isHostAllowed(url: string, allowedHosts: string[]): boolean {
   return allowedHosts.includes(parsed.host.toLowerCase());
 }
 
-/** Builds a Playwright route handler that aborts requests to hosts outside the list. */
-export function createRouteHandler(allowedHosts: string[]) {
+/**
+ * Builds a Playwright route handler that aborts requests to hosts outside the list.
+ * WebKit treats `blockedbyclient` as a cancelled request and tells the page nothing,
+ * so it gets `accessdenied`, which it reports as a failure.
+ */
+export function createRouteHandler(allowedHosts: string[], browserName: BrowserName) {
+  const errorCode = browserName === 'webkit' ? 'accessdenied' : 'blockedbyclient';
   return (route: RouteLike): Promise<void> | void => {
     if (isHostAllowed(route.request().url(), allowedHosts)) {
       return route.continue();
     }
-    return route.abort('blockedbyclient');
+    return route.abort(errorCode);
   };
 }
