@@ -74,7 +74,11 @@ test.describe('allowed-hosts guard in a real browser', () => {
 
     expect(await hitsOn(request, '/nav/link')).toBe(0);
     expect(attempt).toBeDefined();
-    expect(failure?.failure()?.errorText).toMatch(BLOCKED[browserName]);
+    // WebKit raises no `requestfailed` for a blocked link click, so there is no error text to
+    // read. The wait above still runs there: it gives a request that got through time to arrive.
+    if (browserName !== 'webkit') {
+      expect(failure?.failure()?.errorText).toMatch(BLOCKED[browserName]);
+    }
     expect(page.url()).not.toContain(OTHER_HOST);
     if (browserName === 'chromium') {
       // Chromium moves to its error page.
